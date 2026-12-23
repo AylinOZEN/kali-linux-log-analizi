@@ -1,0 +1,12 @@
+2026-11-19T14:00:00+0300 ornek-kali sshd[4101]: Failed password for demo01 from 192.0.2.10 port 51001 ssh2
+2026-11-19T14:01:00+0300 ornek-kali sshd[4102]: Accepted password for demo02 from 192.0.2.20 port 51002 ssh2
+2026-11-19T14:02:00+0300 ornek-kali sshd[4103]: Failed password for demo01 from 192.0.2.10 port 51003 ssh2
+2026-11-19T14:03:00+0300 ornek-kali sshd[4104]: Failed password for demo03 from 192.0.2.11 port 51004 ssh2
+2026-11-19T14:04:00+0300 ornek-kali sshd[4105]: Accepted password for demo04 from 192.0.2.15 port 51005 ssh2
+2026-11-19T14:04:20+0300 ornek-kali sshd[4106]: Failed password for demo01 from 192.0.2.10 port 51006 ssh2
+2026-11-19T14:04:40+0300 ornek-kali sshd[4107]: Failed password for demo05 from 192.0.2.10 port 51007 ssh2
+2026-11-19T14:05:00+0300 ornek-kali sshd[4108]: Failed password for demo06 from 192.0.2.10 port 51008 ssh2
+2026-11-19T14:06:00+0300 ornek-kali sshd[4109]: Accepted password for demo07 from 192.0.2.30 port 51009 ssh2
+2026-11-19T14:07:00+0300 ornek-kali sshd[4110]: Accepted password for demo03 from 192.0.2.11 port 51010 ssh2
+2026-11-19T14:08:00+0300 ornek-kali sshd[4111]: Failed password for demo08 from 192.0.2.40 port 51011 ssh2
+2026-11-19T14:09:00+0300 ornek-kali sshd[4112]: Accepted password for demo08 from 192.0.2.40 port 51012 ssh2
