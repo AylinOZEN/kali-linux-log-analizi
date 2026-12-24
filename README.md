@@ -1,111 +1,126 @@
 # Linux Sistemlerinde Şüpheli Giriş Denemelerinin Tespiti ve Log Analizi
 
-Bu bitirme projesinde, Kali Linux’tan alınan SSH günlüklerini Windows üzerinde Python ile analiz ediyorum. Amacım, aynı IP adresinden kısa sürede tekrarlanan başarısız parola girişlerini belirlemek ve bir adresin neden işaretlendiğini kullanıcıya göstermek.
+Kali Linux’tan alınan SSH kayıtlarını incelemek için Python ve CustomTkinter ile Windows üzerinde geliştirilen bir bitirme projesidir. Aynı IP adresinden belirli bir süre içinde tekrarlanan başarısız parola girişlerini sayar ve deneme eşiğine ulaşan adresleri işaretler.
 
-## Projenin mevcut durumu
+## Mevcut durum: 2. aşama
 
-**2. aşama tamamlandı: Masaüstü arayüzü hazır.** Log okuyucu terminalde çalışıyor. Bu sürümde okuyucu ve arayüz ayrı ayrı çalıştırılıyor. **Dosya Seç** ve **Analiz Et** düğmeleri 3. aşamada okuyucuya bağlanacak.
+SSH log okuyucusu ve masaüstü arayüzü bu sürümde ayrı çalışır. `log_okuyucu.py` örnek dosyayı terminalde analiz eder. `arayuz.py` giriş kayıtları, filtreler ve şüpheli giriş denemeleri için hazırlanan masaüstü penceresini açar.
 
-## Masaüstü arayüzü
+**Dosya Seç** ve **Analiz Et** düğmeleri 3. aşamada okuyucuya bağlanacak.
 
-![Linux Log Analizi uygulamasının ikinci aşamadaki açılış ekranı: boş tablolar, sıfır değerli sayaçlar ve Analiz bekleniyor durumu](./arayuz-asama-2.webp)
+## İkinci aşamada yapılanlar
 
-*Uygulamanın analiz öncesi görünümü. Henüz dosya seçilmediği için tarih ve kayıt alanları boş, sayaçlar sıfırdır. Sağ altta “Analiz bekleniyor” yazısı görünür.*
+- Giriş kayıtları tarih başlıkları altında gruplandırıldı. Her kayıt için saat, kullanıcı, IP adresi ve sonuç sütunları eklendi.
+- **Tümü**, **Başarılı** ve **Başarısız** filtreleri eklendi. Giriş sonuçları renkli etiketlerle gösterildi.
+- Fare tekerleğiyle kaydırma eklendi. Filtre değiştirildiğinde listenin boş görünmesine neden olan kaydırma sorunu giderildi.
+- **Şüpheli Giriş Denemeleri** tablosuna IP adresi, deneme sayısı, aralık başlangıcı ve aralık bitişi sütunları eklendi.
+- **Tespit Nedeni** alanı ile şüpheli kayıt bulunduğunda gösterilecek inceleme notu hazırlandı.
+- İşlem durumuna göre yazısı ve rengi değişebilen bir durum göstergesi eklendi.
+- Görünüm ve filtre kontrollerinde kullanılan geçici kayıtlar kaldırıldı.
 
-## Geliştirme aşamaları
+## Uygulama arayüzü
 
-| Aşama | Kapsam | Durum |
+![Linux Log Analizi — analiz öncesi masaüstü görünümü](./arayuz-asama-2.webp)
+
+*Başlangıçta sayaçlar sıfırdır. Tablolar boştur ve durum göstergesinde “Analiz bekleniyor” yazar.*
+
+## Desteklenen SSH kayıtları
+
+| Kayıt türü | Giriş sonucu | Analizdeki yeri |
 | --- | --- | --- |
-| 1. Log okuyucu, analiz ve temel arayüz | SSH kayıtlarını ayrıştırma, girişleri sayma, IP ve zaman analizi, örnek dosya, pencere ve özet kartları | Tamamlandı |
-| 2. Arayüzün tamamlanması | Tarihe göre gruplandırma, filtreler, kaydırma, şüpheli giriş tablosu, tespit nedeni ve durum alanı | Tamamlandı |
-| 3. Okuyucunun arayüze bağlanması | Seçilen dosyayı, süreyi ve eşiği analiz fonksiyonuna iletme; sonuçları arayüzde otomatik gösterme | Sıradaki aşama |
-| 4. Son kontroller ve raporlama | Terminal ve arayüz sonuçlarını karşılaştırma, hatalı girdileri ve yeniden analizi sınama, raporu ve belgeleri tamamlama | Planlandı |
+| `Accepted password` | Başarılı | Başarılı giriş sayısına eklenir. |
+| `Failed password` | Başarısız | Başarısız giriş sayısına ve ilgili IP adresinin deneme geçmişine eklenir. |
 
-### 1. aşama — SSH log okuyucu ve şüpheli giriş tespiti
+Okuyucu, ISO biçiminde zaman damgasıyla başlayan satırlardan tarih, saat, kullanıcı adı ve kaynak IP adresini çıkarır. Zamanı okunamayan veya `from` alanı eksik olan satırları atlayarak sonraki kayda geçer.
 
-İlk olarak [Python alıştırmalarımda](https://github.com/AylinOZEN/python-alistirmalar) örnek dosyaları satır satır okuma, metni alanlara ayırma ve başarısız girişleri sayma üzerinde çalıştım. Ardından Kali Linux ortamında oluşturulan SSH kayıtlarını inceleyerek bu işlemleri gerçek günlük biçimine uyarladım.
+## Kurulum ve çalıştırma — Windows
 
-- `log_okuyucu.py` içinde `Accepted password` ve `Failed password` içeren kayıtları ayırdım.
-- Her kayıttan tarih, saat, kullanıcı adı, kaynak IP adresi ve giriş sonucunu çıkardım.
-- Başarılı ve başarısız girişleri ayrı ayrı saydım. Başarısız denemelerin zamanlarını IP adresine göre gruplandırdım.
-- Dosyanın bulunamaması, geçersiz süre veya eşik girilmesi ve bazı satırların ayrıştırılamaması için kontroller ekledim.
-- CustomTkinter ile masaüstü penceresini, dosya seçme alanını, süre ve eşik ayarlarını ve dört özet kartını oluşturdum.
+Python 3 ve Tkinter desteği gerekir. Örnek dosyayı incelemek için Kali Linux kurulumu veya çalışan bir SSH servisi gerekmez.
 
-### 2. aşama — Giriş kayıtları ve sonuç ekranı
+1. **Code → Download ZIP** ile projeyi indirin ve ZIP dosyasını çıkarın.
+2. `log_okuyucu.py`, `arayuz.py` ve `ornek_ssh.log` dosyalarının bulunduğu klasörü açın.
+3. Dosya Gezgini’nin adres çubuğuna `powershell` yazıp Enter’a basın.
 
-- **Giriş Kayıtları:** Kayıtları günlerine göre gruplandırdım. Her tarih başlığının altında saat, kullanıcı, IP adresi ve sonuç sütunları yer alıyor.
-- **Filtreler:** Tümü, Başarılı ve Başarısız seçeneklerini ekledim. Fare tekerleğiyle kaydırmayı ve filtre değiştiğinde listenin başa dönmesini sağladım.
-- **Şüpheli Giriş Denemeleri:** İşaretlenen IP adresi, deneme sayısı, aralık başlangıcı ve aralık bitişi için ayrı bir tablo hazırladım.
-- **Tespit Nedeni:** Bir IP adresinin neden işaretlendiğini açıklayacak alanı ve yalnızca şüpheli kayıt bulunduğunda gösterilecek inceleme notunu hazırladım.
-- **Durum göstergesi:** İşleme göre yazıyı ve simgenin rengini değiştiren bir fonksiyon ekledim.
-
-Arayüzü farklı tarihlere ait kurgusal kayıtlarla hem normal hem de büyütülmüş pencerede kontrol ettim. Filtre ve kaydırma denemelerinin ardından geçici kayıtları ve sabit tespit açıklamasını kaldırdım.
-
-### 3. aşama — Analiz sonuçlarının arayüze aktarılması
-
-Kullanıcı bir dosya seçip **Analiz Et** düğmesine bastığında, arayüzdeki değerler `log_analiz_et(dosya_yolu, zaman_siniri_dk, deneme_esigi)` fonksiyonuna iletilecek. Fonksiyonun döndürdüğü kayıtlar ve sayılarla iki tablo, dört özet kartı, tespit nedeni ve durum göstergesi güncellenecek.
-
-### 4. aşama — Doğrulama ve raporlama
-
-Aynı dosya ve ayarlarla terminal ve arayüz sonuçlarını karşılaştıracağım. Boş dosya, hatalı kayıt, geçersiz ayar ve art arda farklı dosyaların analiz edilmesi gibi durumları kontrol edeceğim. Temel kontroller tamamlanırsa şüpheli girişlerin CSV olarak dışa aktarılmasını da değerlendireceğim.
-
-## Bir IP adresi nasıl işaretleniyor?
-
-Okuyucu, her IP adresinin başarısız girişlerini zamana göre sıralar. Her başarısız girişten itibaren seçilen süre içinde kaç başarısız deneme olduğunu sayar. Başlangıç ve bitiş anları sayıma dahildir. Eşiğe ulaşan ilk aralık kaydedilir; aynı IP adresi sonuçlara yalnızca bir kez eklenir.
-
-Örneğin `ornek_ssh.log` dosyasında `192.0.2.10` adresinden **14:00:00, 14:02:00, 14:04:20, 14:04:40 ve 14:05:00** saatlerinde beş başarısız giriş yapılmıştır. Son deneme tam beşinci dakikadadır. Kullanıcı adları değişse de kaynak IP adresi aynı olduğu için bu denemeler birlikte sayılır.
-
-| Süre | Eşik | Toplam kayıt | Başarılı | Başarısız | İşaretlenen IP |
-| --- | --- | --- | --- | --- | --- |
-| 5 dakika | 5 | 12 | 5 | 7 | 1 (`192.0.2.10`) |
-| 5 dakika | 6 | 12 | 5 | 7 | 0 |
-| 4 dakika | 5 | 12 | 5 | 7 | 0 |
-
-Bu sonuçlar terminalde kullanılan örnek dosyaya aittir. Süre veya eşik değiştiğinde dosyadaki kayıt sayıları aynı kalır; hangi adreslerin işaretlendiği değişebilir.
-
-> Bir IP adresinin işaretlenmesi, ilgili kayıtların incelenmesi gerektiğini gösterir. Tek başına saldırı kanıtı değildir.
-
-## Kurulum ve çalıştırma
-
-Windows’ta Python 3 ve Tkinter bulunan bir ortamda proje klasörünü açın. Komutları bu klasörde çalıştırın.
-
-**1. Örnek SSH dosyasını terminalde analiz etmek için:**
+### Log okuyucuyu çalıştırma
 
 ```powershell
 python log_okuyucu.py
 ```
 
-Okuyucu varsayılan olarak `ornek_ssh.log` dosyasını 5 dakika ve 5 başarısız deneme eşiğiyle inceler. Bu işlem için ek paket gerekmez.
+Okuyucu, Python’un standart kütüphanesini kullanır. İşlenen kayıtları, eşiğe ulaşan IP adreslerini ve giriş sayılarını terminalde gösterir.
 
-**2. Masaüstü arayüzünü açmak için:**
+### Masaüstü arayüzünü açma
 
 ```powershell
 python -m pip install -r requirements.txt
 python arayuz.py
 ```
 
-Paketler kurulduktan sonra yalnızca ikinci komutu çalıştırmanız yeterlidir. `kalkan.png` dosyası, `arayuz.py` ile aynı klasörde bulunmalıdır.
+İlk kurulumdan sonra yalnızca `python arayuz.py` komutu yeterlidir. `kalkan.png` dosyası proje klasöründe bulunmalıdır.
 
-## Proje dosyaları
+## Kullanım
 
-| Dosya | Görevi |
-| --- | --- |
-| [log_okuyucu.py](./log_okuyucu.py) | SSH kayıtlarını ayrıştırır ve şüpheli girişleri belirler. |
-| [arayuz.py](./arayuz.py) | Masaüstü penceresini, tabloları, filtreleri ve durum alanını oluşturur. |
-| [ornek_ssh.log](./ornek_ssh.log) | Terminalde denemek için 12 kurgusal SSH kaydı içerir. |
-| [kalkan.png](./kalkan.png) | Uygulamanın başlığında kullanılan kalkan görselidir. |
-| [requirements.txt](./requirements.txt) | CustomTkinter ve Pillow bağımlılıklarını listeler. |
-| [arayuz-asama-2.webp](./arayuz-asama-2.webp) | İkinci aşamanın açılış ekranını gösterir. |
+Terminalde analiz için `log_analiz_et(dosya_yolu, zaman_siniri_dk, deneme_esigi)` fonksiyonu kullanılır.
 
-## Veri gizliliği ve kapsam
+| Parametre | Varsayılan değer | Açıklama |
+| --- | --- | --- |
+| `dosya_yolu` | `ornek_ssh.log` | İncelenecek SSH kayıt dosyası |
+| `zaman_siniri_dk` | 5 | Aynı IP adresi için incelenecek süre (dakika) |
+| `deneme_esigi` | 5 | Adresin işaretlenmesi için gereken en az başarısız deneme sayısı |
 
-Gerçek SSH günlükleri kullanıcı adları, IP adresleri ve bağlantı bilgileri içerebildiği için depoda yalnızca kurgusal örnek kayıtlar paylaşıyorum. Okuyucu, ISO biçiminde zaman damgasıyla başlayan SSH parola girişlerini inceler. Canlı ağ trafiğini izlemez ve IP adreslerini engellemez.
+Arayüzde süre ve eşik oklarla ayrı ayrı değiştirilebilir. Bu aşamada arayüzde yapılan değişiklikler terminaldeki analizi etkilemez.
+
+## Örnek SSH dosyası ve beklenen sonuçlar
+
+[ornek_ssh.log](./ornek_ssh.log) dosyasında 12 kurgusal kayıt bulunur. Bunların 5’i başarılı, 7’si başarısızdır.
+
+**Yedi başarısız girişten beşi aynı IP adresine aittir.** `192.0.2.10` adresi için ilk denemenin saati `14:00:00`, beşinci denemenin saati `14:05:00` olarak kaydedilmiştir. Aralığın bitiş anı da sayıma dahil olduğu için beşinci denemeyle birlikte eşik sağlanır.
+
+| Süre | Deneme eşiği | İşaretlenen IP sayısı | Sonuç |
+| --- | --- | --- | --- |
+| 5 dakika | 5 | 1 | `192.0.2.10` |
+| 5 dakika | 6 | 0 | Deneme sayısı yetersiz. |
+| 4 dakika | 5 | 0 | Beş deneme aynı aralığa sığmıyor. |
+
+## Kapsam ve sonuçların yorumlanması
+
+- Başarısız denemeler kaynak IP adresine göre gruplandırılır. Kullanıcı adı değişse de aynı adresten gelen denemeler birlikte sayılır.
+- Her IP adresi için eşiğe ulaşan ilk zaman aralığı kaydedilir. Bir adres sonuçlarda en fazla bir kez yer alır.
+- İşaretlenen bir adres inceleme gerektirir. Bu sonuç tek başına saldırı kanıtı değildir.
+- Uygulama dosyadaki kayıtları inceler. Canlı trafik izlemez ve IP adreslerini engellemez.
+- Gerçek SSH günlükleri yerine kurgusal kullanıcı adları ve örnek IP adresleri içeren bir deneme dosyası paylaşılmıştır.
+
+## Kontrol edilen durumlar
+
+Terminalde aynı örnek dosya farklı süre ve eşik değerleriyle incelendi. Tam olarak beşinci dakikada gerçekleşen denemenin sayıma dahil edildiği kontrol edildi.
+
+Arayüzde farklı günlere ait geçici kayıtlarla tarih grupları, sonuç filtreleri ve fare tekerleğiyle kaydırma denendi. Liste en alta kaydırıldıktan sonra filtre değiştirildiğinde ilk kaydın yeniden göründüğü doğrulandı. Tablolar ve alt durum alanı normal ve büyütülmüş pencerede kontrol edildi.
+
+## Dosyalar
+
+- `log_okuyucu.py`: SSH kayıtlarını okuma, girişleri sayma ve şüpheli IP adreslerini belirleme.
+- `arayuz.py`: Masaüstü penceresi, ayarlar, özet kartları, tablolar, filtreler ve durum alanı.
+- `ornek_ssh.log`: Terminalde kullanılan 12 kurgusal SSH kaydı.
+- `kalkan.png`: Uygulamanın başlığındaki kalkan görseli.
+- `arayuz-asama-2.webp`: İkinci aşamanın açılış ekranı.
+- `requirements.txt`: CustomTkinter ve Pillow bağımlılıkları.
+- `README.md`: Kurulum, kullanım, örnek sonuçlar ve geliştirme aşamaları.
+
+## Geliştirme aşamaları
+
+1. **Log okuyucu, analiz ve temel arayüz — Tamamlandı.** SSH kayıtları ayrıştırıldı. IP ve zaman aralığına göre tespit yöntemi geliştirildi. Pencere, ayarlar ve dört özet kartı oluşturuldu.
+
+2. **Giriş kayıtları ve sonuç ekranı — Tamamlandı.** Giriş tabloları, filtreler, tespit nedeni ve durum göstergesi hazırlandı. Arayüz kurgusal kayıtlarla denendi.
+
+3. **Log okuyucunun arayüze bağlanması — Planlandı.** Seçilen dosya, süre ve eşik analiz fonksiyonuna iletilecek. Sonuçlara göre sayaçlar, tablolar, tespit nedeni, inceleme notu ve durum göstergesi otomatik güncellenecek.
+
+4. **Son kontroller ve raporlama — Planlandı.** Terminal ve arayüz sonuçları karşılaştırılacak. Hatalı girdiler ve yeniden analiz denenecek, test sonuçları raporlanacak. CSV çıktısı ek özellik olarak değerlendirilecek.
 
 ## Kaynaklar
 
-- [systemd — journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html)
 - [Python — datetime ve timedelta](https://docs.python.org/3/library/datetime.html)
 - [Python — Tkinter](https://docs.python.org/3/library/tkinter.html)
 - [CustomTkinter — Arayüz bileşenleri](https://customtkinter.tomschimansky.com/documentation/)
 - [Pillow — Image modülü](https://pillow.readthedocs.io/en/stable/reference/Image.html)
+- [systemd — journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html)
 - [RFC 5737 — Örneklerde kullanılan IPv4 adresleri](https://www.rfc-editor.org/rfc/rfc5737.html)
