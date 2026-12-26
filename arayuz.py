@@ -1,6 +1,8 @@
 import customtkinter as ctk
 from PIL import Image
-from tkinter import Canvas
+from tkinter import Canvas, filedialog, messagebox
+from pathlib import Path
+from log_okuyucu import log_analiz_et
 
 ##### SÜRE DÜĞMESİ İŞLEVLERİ #####
 def sure_arttir():
@@ -19,7 +21,7 @@ def sure_azalt():
         return
     if sure <=1:
         return
-    sure -= 1 
+    sure -= 1
     sure_kutusu.delete(0, "end")
     sure_kutusu.insert(0, (str(sure)))
 
@@ -53,7 +55,7 @@ def esik_azalt():
         return
     if esik <=1:
         return
-    esik -= 1 
+    esik -= 1
     esik_kutusu.delete(0, "end")
     esik_kutusu.insert(0, (str(esik)))
 
@@ -74,7 +76,6 @@ def esik_okunu_birak(olay):
 def filtre_sec(filtre):
     ##### FİLTRE DEĞİŞTİĞİNDE LİSTEYİ BAŞA ALMA #####
     filtre_tuvali = kayit_listesi._parent_canvas
-    filtre_tuvali.yview_moveto(0.0)
     secili_filtre.set(filtre)
 
     for dugme in (tumu_dugmesi, basarili_dugmesi, basarisiz_dugmesi):
@@ -134,9 +135,9 @@ pencere.columnconfigure(0, weight=1)
 
 ##### BAŞLIK ALANI VE YAZISI #####
 baslik_alani = ctk.CTkFrame(pencere, fg_color="transparent")
-baslik_alani.grid(row=0, column=0, sticky="ew", padx=15, pady=10)  
+baslik_alani.grid(row=0, column=0, sticky="ew", padx=15, pady=10)
 baslik_yazisi = ctk.CTkLabel(baslik_alani, text="Linux Log Analizi", text_color="white", font=("Georgia", 28, "bold"))
-baslik_yazisi.grid(row=0, column=2, sticky="w", padx=10, pady=(0, 2)) 
+baslik_yazisi.grid(row=0, column=2, sticky="w", padx=10, pady=(0, 2))
 
 ##### BAŞLIK ALTINDAKİ AÇIKLAMA #####
 alt_aciklama = ctk.CTkLabel(baslik_alani, text="Şüpheli giriş denemelerinin tespiti", text_color="#A8B8C8", font=("Georgia", 14, "italic"))
@@ -147,7 +148,7 @@ baslik_ayirici = ctk.CTkFrame(baslik_alani, width=2, height=50, fg_color="#43D9E
 baslik_ayirici.grid(row=0, column=1, padx=10, pady=5, rowspan=2)
 
 ##### KALKAN SİMGESİ #####
-kalkan_dosyasi = Image.open('kalkan.png')
+kalkan_dosyasi = Image.open(Path(__file__).with_name("kalkan.png"))
 kalkan_gorseli = ctk.CTkImage(light_image= kalkan_dosyasi, dark_image= kalkan_dosyasi, size=(60, 60))
 kalkan_etiketi = ctk.CTkLabel(baslik_alani, image= kalkan_gorseli, text="")
 kalkan_etiketi.grid(row=0, column=0, padx=5, pady=5, rowspan=2)
@@ -173,7 +174,7 @@ dosya_ayirici.grid(row=0, column=2, padx=10, pady=10)
 sure_alani = ctk.CTkFrame(ust_serit, width=72, height=28, fg_color="#091A28", border_width=1, border_color="#50788D", corner_radius=5)
 sure_alani.grid(row=0, column=4, padx=10, pady=10)
 sure_etiketi = ctk.CTkLabel(ust_serit, text= "Zaman aralığı (dk)", text_color="white")
-sure_etiketi.grid(row=0, column=3, padx=10, pady=10) 
+sure_etiketi.grid(row=0, column=3, padx=10, pady=10)
 sure_kutusu = ctk.CTkEntry(sure_alani, width=43, height=24, border_width=0, fg_color="#091A28", text_color="white", corner_radius=0)
 sure_kutusu.place(x=3, y=2)
 sure_kutusu.insert(0, "5")
@@ -337,22 +338,15 @@ kayit_listesi = ctk.CTkScrollableFrame(kayit_alani, fg_color="#091A28", corner_r
 kayit_listesi.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 12))
 kayit_listesi.columnconfigure(0, weight=1)
 
-##### TARİH ŞERİDİ #####
-tarih_seridi = ctk.CTkFrame(kayit_listesi, fg_color="#18394E", height=32, corner_radius=4)
-tarih_seridi.grid(row=0, column=0, sticky="ew", padx=3, pady=(3, 0))
-
-##### TAKVİM SİMGESİ #####
-takvim_simgesi = Canvas(tarih_seridi, width=22, height=22, bg="#18394E", highlightthickness=0, borderwidth=0)
-takvim_simgesi.grid(row=0, column=0, padx=(12, 7), pady=5)
-
-takvim_simgesi.create_rectangle(3, 5, 19, 19, outline="#65DBEA", width=2)
-takvim_simgesi.create_line(3, 9, 19, 9, fill="#65DBEA", width=2)
-takvim_simgesi.create_line(7, 2, 7, 7, fill="#65DBEA", width=2, capstyle="round")
-takvim_simgesi.create_line(15, 2, 15, 7, fill="#65DBEA", width=2, capstyle="round")
-
-takvim_simgesi.create_rectangle(6, 12, 8, 14, fill="#65DBEA", outline="")
-takvim_simgesi.create_rectangle(10, 12, 12, 14, fill="#65DBEA", outline="")
-takvim_simgesi.create_rectangle(14, 12, 16, 14, fill="#65DBEA", outline="")
+##### TABLO HAZIRLANIRKEN GÖSTERİLECEK BİLGİ #####
+analiz_bilgisi = ctk.CTkLabel(
+    kayit_alani,
+    text="Kayıtlar inceleniyor...",
+    fg_color="#091A28",
+    text_color="#A8B8C8",
+    font=("Arial", 13),
+    corner_radius=6
+)
 
 ##### FARE TEKERLEĞİ İLE KAYDIRMA #####
 kayit_tuvali = kayit_listesi._parent_canvas
@@ -414,6 +408,7 @@ kayit_tablosu.columnconfigure(3, weight=2, uniform="sutunlar")
 
 ##### GİRİŞ KAYITLARI LİSTESİ #####
 giris_kayitlari = []
+inceleme_kayitlari = []
 
 ##### TÜRKÇE AY İSİMLERİ #####
 aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -491,7 +486,9 @@ def kayitlari_yenile():
     if satir == 0:
         tarih_basligi_ekle(0, None)
 
-        if len(giris_kayitlari) == 0:
+        if not giris_kayitlari and inceleme_kayitlari:
+            mesaj = "Sayılan giriş yok. Ayrıntılar için Kayıtları incele düğmesini kullanın."
+        elif not giris_kayitlari:
             mesaj = "Henüz giriş kaydı bulunmuyor."
         else:
             mesaj = "Seçilen filtreye uygun kayıt bulunamadı."
@@ -622,14 +619,186 @@ durum_etiketi = ctk.CTkLabel(durum_alani, text="", text_color="#65DBEA", font=("
 durum_etiketi.grid(row=0, column=1, padx=(2, 10))
 
 
+##### ŞÜPHELİ GİRİŞLERDE SAYFA GEÇİŞİ #####
+supheli_gecis = ctk.CTkFrame(supheli_ayrinti_alani, fg_color="transparent")
+
+##### ÖNCEKİ SAYFA DÜĞMESİ #####
+supheli_onceki = ctk.CTkButton(supheli_gecis, text="Önceki", width=70, height=25,
+                              fg_color="#49372B", hover_color="#684932")
+supheli_onceki.grid(row=0, column=0)
+
+##### SAYFA NUMARASI #####
+supheli_sayfa = ctk.CTkLabel(supheli_gecis, text="", text_color="#EDB88D")
+supheli_sayfa.grid(row=0, column=1, padx=10)
+
+##### SONRAKİ SAYFA DÜĞMESİ #####
+supheli_sonraki = ctk.CTkButton(supheli_gecis, text="Sonraki", width=70, height=25,
+                               fg_color="#49372B", hover_color="#684932")
+supheli_sonraki.grid(row=0, column=2)
+
+
+##### ŞÜPHELİ GİRİŞ DENEMELERİ TABLOSUNU YENİLEME #####
+def supheli_tabloyu_yenile(sonuclar, sayfa=0):
+
+    ##### ESKİ SATIRLARI TEMİZLEME #####
+    for hucre in supheli_tablo.grid_slaves():
+        if int(hucre.grid_info()["row"]) > 0:
+            hucre.destroy()
+
+    inceleme_notunu_guncelle(sonuclar)
+
+    ##### SAYFA BAŞINA GÖSTERİLECEK KAYIT SAYISI #####
+    sinir = 3
+    ilk = sayfa * sinir
+    son = ilk + sinir
+
+    ##### ŞÜPHELİ GİRİŞLERİ TABLOYA EKLEME #####
+    for satir, (ip, adet, baslangic, bitis) in enumerate(sonuclar[ilk:son], start=1):
+        bilgiler = [
+            ip, str(adet),
+            baslangic.strftime("%d.%m.%Y %H:%M:%S"),
+            bitis.strftime("%d.%m.%Y %H:%M:%S")
+        ]
+
+        for sutun, bilgi in enumerate(bilgiler):
+            hucre = ctk.CTkLabel(
+                supheli_tablo, text=bilgi, fg_color="#282423", text_color="#F5E8DE",
+                font=("Arial", 13), height=30, anchor="w", padx=15
+            )
+            hucre.grid(row=satir, column=sutun, sticky="ew",
+                       padx=(0, 1) if sutun < 3 else 0, pady=(1, 0))
+
+    ##### SAYFA GEÇİŞ DÜĞMELERİNİ GİZLEME #####
+    if len(sonuclar) <= sinir:
+        supheli_gecis.grid_forget()
+        supheli_onceki.configure(command=None)
+        supheli_sonraki.configure(command=None)
+        return
+
+    ##### SAYFA GEÇİŞ DÜĞMELERİNİ GÖSTERME #####
+    supheli_gecis.grid(row=0, column=1, sticky="e", padx=12)
+    sayfa_sayisi = (len(sonuclar) + sinir - 1) // sinir
+    supheli_sayfa.configure(text=f"{sayfa + 1} / {sayfa_sayisi}")
+
+    supheli_onceki.configure(
+        state="normal" if sayfa > 0 else "disabled",
+        command=lambda: supheli_tabloyu_yenile(sonuclar, sayfa - 1)
+    )
+    supheli_sonraki.configure(
+        state="normal" if son < len(sonuclar) else "disabled",
+        command=lambda: supheli_tabloyu_yenile(sonuclar, sayfa + 1)
+    )
+
+
+##### İNCELEME GEREKTİREN SSH KAYITLARI #####
+inceleme_penceresi = None
+
+
+def incelemeyi_kapat():
+    global inceleme_penceresi
+    if inceleme_penceresi is not None and inceleme_penceresi.winfo_exists():
+        inceleme_penceresi.destroy()
+    inceleme_penceresi = None
+
+
+def kayitlari_incele():
+    global inceleme_penceresi
+    if not inceleme_kayitlari:
+        return
+    if inceleme_penceresi is not None and inceleme_penceresi.winfo_exists():
+        inceleme_penceresi.deiconify()
+        inceleme_penceresi.lift()
+        inceleme_penceresi.focus_set()
+        return
+
+    inceleme_penceresi = ctk.CTkToplevel(pencere, fg_color="#061724")
+    ekran = inceleme_penceresi
+    ekran.title("Linux Log Analizi • Kayıt inceleme")
+    ekran.geometry("760x470")
+    ekran.minsize(480, 310)
+    ekran.transient(pencere)
+    ekran.protocol("WM_DELETE_WINDOW", incelemeyi_kapat)
+    ekran.bind("<Escape>", lambda olay: incelemeyi_kapat())
+    ekran.columnconfigure(0, weight=1)
+    ekran.rowconfigure(2, weight=1)
+
+    ##### YALNIZCA UYARI VERİLEN SATIRLARIN ÖZETİ #####
+    toplam = len(inceleme_kayitlari)
+    sayilan = sum(kayit.sayildi for kayit in inceleme_kayitlari)
+    ctk.CTkLabel(
+        ekran, text="İnceleme gerektiren kayıtlar",
+        text_color="#F4F9FC", font=("Arial", 20, "bold")
+    ).grid(row=0, column=0, sticky="w", padx=20, pady=(16, 2))
+    ctk.CTkLabel(
+        ekran, text=f"{toplam} uyarı   •   {toplam - sayilan} satır sayılamadı   •   {sayilan} satır uyarıyla sayıldı",
+        text_color="#A9C9DB", font=("Arial", 13)
+    ).grid(row=1, column=0, sticky="w", padx=20, pady=(0, 8))
+
+    ##### SATIR, NEDEN VE DOSYADAKİ METİN #####
+    liste = ctk.CTkTextbox(
+        ekran, wrap="word", fg_color="#0B1F30", text_color="#DCEBF5",
+        border_width=1, border_color="#365568", corner_radius=7,
+        scrollbar_button_color="#365568", scrollbar_button_hover_color="#50788D",
+        font=("Consolas", 13), padx=12, pady=8
+    )
+    liste.grid(row=2, column=0, sticky="nsew", padx=18)
+    liste.tag_config("sayilmadi", foreground="#FFAF77", spacing1=10, spacing3=4)
+    liste.tag_config("sayildi", foreground="#65DBEA", spacing1=10, spacing3=4)
+    liste.tag_config("icerik", foreground="#C0D3DE", spacing3=8)
+    for kayit in inceleme_kayitlari:
+        etiket = "sayildi" if kayit.sayildi else "sayilmadi"
+        sonuc = "Sayıldı" if kayit.sayildi else "Sayılamadı"
+        liste.insert("end", f"Satır {kayit.satir}  |  {sonuc}  |  {kayit.neden}\n", etiket)
+        liste.insert("end", kayit.metin.replace("\x00", r"\x00") + "\n", "icerik")
+    liste.configure(state="disabled")
+    liste.yview_moveto(0)
+
+    ctk.CTkButton(
+        ekran, text="Kapat", width=95, height=30, command=incelemeyi_kapat,
+        fg_color="#16384D", hover_color="#20516A", border_width=1, border_color="#50788D"
+    ).grid(row=3, column=0, sticky="e", padx=18, pady=12)
+    ekran.lift()
+
+
+##### ALT ŞERİTTEKİ İNCELEME DÜĞMESİ #####
+inceleme_dugmesi = ctk.CTkButton(
+    alt_serit, text="Kayıtları incele", command=kayitlari_incele,
+    width=135, height=26, corner_radius=5, font=("Arial", 12, "bold"),
+    fg_color="#3B3029", hover_color="#49372B", text_color="#F5C292",
+    border_color="#B7794D", border_width=1
+)
+
+
+def incelemeyi_temizle():
+    incelemeyi_kapat()
+    inceleme_kayitlari.clear()
+    inceleme_dugmesi.grid_forget()
+    toplam_etiketi.configure(text="Toplam kayıt")
+    tespit_nedeni_etiketi.configure(wraplength=520)
+
+
 ##### DURUM BİLGİSİNİ GÜNCELLEME #####
 def durum_guncelle(durum):
 
+    global son_analiz_ayarlari
+
+    ##### SON ANALİZ AYARLARINI SAKLAMA #####
+    if durum in ("tamamlandi", "kismi", "uyarili") and giris_kayitlari:
+
+        son_analiz_ayarlari = (sure_kutusu.get().strip(),
+                               esik_kutusu.get().strip())
+    else:
+        son_analiz_ayarlari = None
+
     durumlar = {
+        "degisti": ("Ayarlar değişti", "#E5C46D"),
         "bekliyor": ("Analiz bekleniyor", "#65DBEA"),
         "secildi": ("Dosya seçildi", "#75BFFF"),
         "analiz": ("Analiz ediliyor...", "#E5C46D"),
         "tamamlandi": ("Analiz tamamlandı", "#55D6B0"),
+        "kismi": ("Kısmi analiz", "#EFA467"),
+        "uyarili": ("İnceleme gerekli", "#E5C46D"),
+        "incelenemedi": ("Analiz edilemedi", "#EFA467"),
         "gecersiz": ("Geçersiz değer", "#EFA467"),
         "hata": ("Dosya okunamadı", "#F48686"),
         "bos": ("Kayıt bulunamadı", "#EFA467")
@@ -640,9 +809,253 @@ def durum_guncelle(durum):
     durum_etiketi.configure(text=yazi, text_color=renk)
     durum_simgesi.itemconfigure("all", fill=renk)
 
+    ##### TABLO HAZIRLANIRKEN ANALİZ BİLGİSİNİ GÖSTERME #####
+    if durum == "analiz":
+
+        analiz_bilgisi.grid(row=1, column=0,
+                            sticky="nsew",
+                            padx=12, pady=(0, 12))
+
+        analiz_bilgisi.lift()
+
+    else:
+        analiz_bilgisi.grid_forget()
+
+    ##### ÖNCEKİ ANALİZİN SONUÇLARINI TEMİZLEME #####
+    if durum in ("bekliyor", "secildi", "gecersiz", "hata", "analiz"):
+
+        onceki_veri = bool(giris_kayitlari or inceleme_kayitlari)
+
+        incelemeyi_temizle()
+        giris_kayitlari.clear()
+        supheli_tabloyu_yenile([])
+
+        ##### ÖZET KARTLARINI SIFIRLAMA #####
+        for kart in (toplam_sayisi,
+                     basarili_sayisi,
+                     basarisiz_sayisi,
+                     supheli_sayisi):
+
+            kart.configure(text=" " if durum == "analiz" else "0")
+
+        ##### TESPİT NEDENİNİ GÜNCELLEME #####
+        if durum == "analiz":
+            mesaj = "Kayıtlar inceleniyor."
+
+        elif durum in ("gecersiz", "hata"):
+            mesaj = "Analiz tamamlanamadı."
+
+        else:
+            mesaj = "Henüz analiz yapılmadı."
+
+        tespit_nedeni_etiketi.configure(text=mesaj)
+
+        ##### FİLTREYİ SIFIRLAMA #####
+        if onceki_veri or secili_filtre.get() != "Tümü":
+            filtre_sec("Tümü")
+
+##### DOSYA SEÇME İŞLEVİ #####
+def dosya_sec():
+    dosya_yolu = filedialog.askopenfilename(
+        parent=pencere,
+        title="SSH Log Dosyası Seç",
+        filetypes=[
+            ("Log Dosyaları", "*.log"),
+            ("Metin Dosyaları", "*.txt"),
+            ("Tüm Dosyalar", "*.*")
+        ]
+    )
+    if not dosya_yolu:
+        return
+
+    dosya_yolu_degeri.set(dosya_yolu)
+    durum_guncelle("secildi")
+    pencere.after_idle(dosya_yolu_kutusu.xview_moveto, 1.0)
+
+
+dosya_sec_dugmesi.configure(command=dosya_sec)
+
+##### DOSYA YOLU DEĞİŞİKLİKLERİNİ İZLEME #####
+dosya_yolu_degeri = ctk.StringVar(master=pencere, value="")
+dosya_yolu_kutusu.configure(textvariable=dosya_yolu_degeri)
+
+
+def dosya_yolu_degisti(*args):
+    durum_guncelle("bekliyor")
+
+
+dosya_yolu_degeri.trace_add("write", dosya_yolu_degisti)
+
+
+##### ANALİZ DEĞERLERİNİ KONTROL ETME #####
+def deger_kontrol_et(kutu, alan_adi):
+    deger = kutu.get().strip()
+    try:
+        sayi = int(deger)
+    except ValueError:
+        sayi = 0
+
+    if not deger.isdecimal() or sayi < 1:
+        durum_guncelle("gecersiz")
+        messagebox.showwarning(
+            "Geçersiz Değer",
+            f"{alan_adi} için sıfırdan büyük bir tam sayı giriniz.",
+            parent=pencere
+        )
+        kutu.focus_set()
+        return None
+    return sayi
+
+
+##### TESPİT NEDENİ VE İNCELEME DURUMU #####
+def analiz_sonucunu_goster(supheli_sonuclar, sure, esik):
+    sayilamayan = sum(not kayit.sayildi for kayit in inceleme_kayitlari)
+    if inceleme_kayitlari:
+        inceleme_dugmesi.configure(text=f"Kayıtları incele ({len(inceleme_kayitlari)})")
+        inceleme_dugmesi.grid(row=0, column=3, padx=(0, 12), pady=6)
+        tespit_nedeni_etiketi.configure(wraplength=420)
+    if sayilamayan:
+        toplam_etiketi.configure(text="Sayılan kayıt")
+
+    ##### BOŞ DOSYA İLE TAMAMI BOZUK GİRİŞLERİ AYIRMA #####
+    if not giris_kayitlari:
+        if sayilamayan:
+            durum_guncelle("incelenemedi")
+            neden = f"{sayilamayan} olası SSH kaydı sayılamadı. Eşik kontrolü yapılamadı."
+        else:
+            durum_guncelle("bos")
+            neden = "Dosyada desteklenen SSH giriş kaydı bulunamadı."
+        tespit_nedeni_etiketi.configure(text=neden)
+        return
+
+    ##### HESABA KATILABİLEN KAYITLARIN SONUCU #####
+    if not supheli_sonuclar:
+        if sayilamayan:
+            neden = "Sayılan kayıtlarda eşiğe ulaşan IP yok."
+        else:
+            neden = f"{sure} dakika içinde {esik} başarısız denemeye ulaşan IP adresi yok."
+    elif len(supheli_sonuclar) == 1:
+        ip, adet, _, _ = supheli_sonuclar[0]
+        neden = f"{ip} adresinden {sure} dakika içinde {adet} başarısız giriş denemesi yapıldı."
+    else:
+        neden = f"{len(supheli_sonuclar)} farklı IP adresinin her birinden {sure} dakika içinde en az {esik} başarısız giriş denemesi yapıldı."
+
+    if sayilamayan:
+        neden += f" {sayilamayan} satır sayılamadı; sonuç eksik olabilir."
+        durum_guncelle("kismi")
+    elif inceleme_kayitlari:
+        durum_guncelle("uyarili")
+    else:
+        durum_guncelle("tamamlandi")
+    tespit_nedeni_etiketi.configure(text=neden)
+
+
+##### ANALİZİ BAŞLATMA #####
+def analizi_baslat():
+    dosya_yolu = dosya_yolu_kutusu.get().strip()
+    if not dosya_yolu:
+        durum_guncelle("bekliyor")
+        messagebox.showwarning(
+            "Dosya Seçilmedi", "Lütfen analiz edilecek SSH log dosyasını seçiniz.",
+            parent=pencere
+        )
+        return
+
+    if not Path(dosya_yolu).is_file():
+        durum_guncelle("gecersiz")
+        messagebox.showwarning(
+            "Geçersiz Dosya Yolu",
+            "Belirtilen konumda bir dosya bulunamadı.\nLütfen geçerli bir dosya seçiniz.",
+            parent=pencere
+        )
+        dosya_yolu_kutusu.focus_set()
+        return
+
+    zaman_siniri_dk = deger_kontrol_et(sure_kutusu, "Zaman aralığı")
+    if zaman_siniri_dk is None:
+        return
+
+    deneme_esigi = deger_kontrol_et(esik_kutusu, "Deneme eşiği")
+    if deneme_esigi is None:
+        return
+
+    durum_guncelle("analiz")
+    pencere.update_idletasks()
+
+    ##### LOG DOSYASINI ANALİZ ETME #####
+    try:
+        tum_kayitlar, supheli_sonuclar, basarili_adet, basarisiz_adet = log_analiz_et(
+            dosya_yolu, zaman_siniri_dk, deneme_esigi,
+            inceleme_kayitlari=inceleme_kayitlari
+        )
+    except (OSError, UnicodeError) as hata:
+        durum_guncelle("hata")
+        messagebox.showerror(
+            "Dosya Okunamadı",
+            f"Log dosyası okunurken bir hata oluştu.\n\n{hata}", parent=pencere
+        )
+        return
+    except OverflowError:
+        durum_guncelle("gecersiz")
+        messagebox.showwarning(
+            "Geçersiz Değer", "Lütfen daha kısa bir zaman aralığı giriniz.", parent=pencere
+        )
+        return
+
+        ##### ÖNCE TABLOLARI HAZIRLAMA #####
+    giris_kayitlari[:] = tum_kayitlar
+
+    filtre_sec("Tümü")
+
+    supheli_tabloyu_yenile(supheli_sonuclar)
+
+    ##### TABLOLAR HAZIR OLDUĞUNDA ÖZET KARTLARINI GÜNCELLEME #####
+    toplam_sayisi.configure(text=str(len(tum_kayitlar)))
+    basarili_sayisi.configure(text=str(basarili_adet))
+    basarisiz_sayisi.configure(text=str(basarisiz_adet))
+    supheli_sayisi.configure(text=str(len(supheli_sonuclar)))
+
+    ##### ANALİZ SONUCUNU GÖSTERME #####
+    analiz_sonucunu_goster(supheli_sonuclar, zaman_siniri_dk, deneme_esigi)
+
+##### ANALİZ ET DÜĞMESİNİ FONKSİYONA BAĞLAMA #####
+analiz_dugmesi.configure(command=analizi_baslat)
 
 ##### PROGRAMIN BAŞLANGIÇ DURUMU #####
 durum_guncelle("bekliyor")
 
+
+##### ANALİZ AYARLARINDAKİ DEĞİŞİKLİKLERİ İZLEME #####
+def ayarlari_kontrol_et():
+    if son_analiz_ayarlari is None:
+        return
+
+    yeni_ayarlar = (sure_kutusu.get().strip(), esik_kutusu.get().strip())
+    if yeni_ayarlar == son_analiz_ayarlari:
+        return
+
+    # Dosya değişmediği için girişler ve satır uyarıları geçerliliğini korur.
+    durum_guncelle("degisti")
+    supheli_sayisi.configure(text=" ")
+    supheli_tabloyu_yenile([])
+    tespit_nedeni_etiketi.configure(
+        text="Yeni ayarlarla analiz yapmak için Analiz Et düğmesine basın."
+    )
+
+
+##### AYAR DEĞİŞİKLİĞİNİ ALGILAMA #####
+def ayar_degisti(*_):
+    pencere.after_idle(ayarlari_kontrol_et)
+
+
+##### SÜRE VE EŞİK DEĞERLERİNİ TAKİP ETME #####
+sure_metni = ctk.StringVar(master=pencere, value=sure_kutusu.get())
+esik_metni = ctk.StringVar(master=pencere, value=esik_kutusu.get())
+
+sure_kutusu.configure(textvariable=sure_metni)
+esik_kutusu.configure(textvariable=esik_metni)
+
+sure_metni.trace_add("write", ayar_degisti)
+esik_metni.trace_add("write", ayar_degisti)
 
 pencere.mainloop()
