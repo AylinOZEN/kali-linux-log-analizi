@@ -1,8 +1,10 @@
 import customtkinter as ctk
-from PIL import Image
+from PIL import Image, ImageDraw
 from tkinter import Canvas, filedialog, messagebox
 from pathlib import Path
 from log_okuyucu import log_analiz_et
+from csv_aktar import csv_aktar
+
 
 ##### SÜRE DÜĞMESİ İŞLEVLERİ #####
 def sure_arttir():
@@ -83,13 +85,17 @@ def filtre_sec(filtre):
             dugme.configure(fg_color="#22D3EE", text_color="#061724", border_color="#22D3EE", hover_color="#0EB5D0")
         else:
             dugme.configure(fg_color="#10283B", text_color="white", border_color="#50788D", hover_color="#20516A")
-
+            
+    ##### GİRİŞ KAYITLARINI YENİLEME #####
     kayitlari_yenile()
+
+    ##### TABLOYU BAŞLANGIÇ KONUMUNA ALMA #####
+    filtre_tuvali.yview_moveto(0.0)
 
     ##### KAYDIRMA ALANINI GÜNCELLEME #####
     filtre_tuvali.update_idletasks()
     filtre_tuvali.configure(scrollregion=filtre_tuvali.bbox("all"))
-    filtre_tuvali.yview_moveto(0.0)
+    
 
 ##### GİRİŞ KAYDI SATIRI OLUŞTURMA #####
 def kayit_satiri_ekle(satir, saat, kullanici, ip_adresi, sonuc):
@@ -640,6 +646,12 @@ supheli_sonraki.grid(row=0, column=2)
 ##### ŞÜPHELİ GİRİŞ DENEMELERİ TABLOSUNU YENİLEME #####
 def supheli_tabloyu_yenile(sonuclar, sayfa=0):
 
+    ##### CSV DÜĞMESİNİN DURUMUNU GÜNCELLEME #####
+    csv_dugmesi.configure(
+        state="normal" if sonuclar else "disabled",
+        border_color="#43D9E6" if sonuclar else "#365568"
+    )
+
     ##### ESKİ SATIRLARI TEMİZLEME #####
     for hucre in supheli_tablo.grid_slaves():
         if int(hucre.grid_info()["row"]) > 0:
@@ -767,6 +779,44 @@ inceleme_dugmesi = ctk.CTkButton(
     fg_color="#3B3029", hover_color="#49372B", text_color="#F5C292",
     border_color="#B7794D", border_width=1
 )
+
+##### CSV İNDİRME SİMGESİ #####
+ok = Image.new("RGBA", (32, 32))
+ciz = ImageDraw.Draw(ok)
+
+##### OKUN DİKEY ÇİZGİSİ #####
+ciz.line([(16, 3), (16, 21)], fill="#43D9E6", width=3)
+
+##### OKUN UCU #####
+ciz.line([(8, 13), (16, 21), (24, 13)],
+         fill="#43D9E6", width=3)
+
+##### İNDİRME SİMGESİNİN ALT ÇİZGİSİ #####
+ciz.line([(3, 20), (3, 28), (29, 28), (29, 20)],
+         fill="#43D9E6", width=3)
+
+csv_simgesi = ctk.CTkImage(light_image=ok, size=(16, 16))
+
+
+##### ALT ŞERİTTEKİ CSV AKTARMA DÜĞMESİ #####
+csv_dugmesi = ctk.CTkButton(
+    alt_serit,
+    text="CSV'ye Aktar",
+    image=csv_simgesi,
+    width=135,
+    height=28,
+    corner_radius=5,
+    font=("Arial", 12, "bold"),
+    fg_color="#0B1F30",
+    hover_color="#16384D",
+    text_color="white",
+    text_color_disabled="#8299A8",
+    border_width=1,
+    border_color="#365568",
+    state="disabled"
+)
+
+csv_dugmesi.grid(row=0, column=4, sticky="e", padx=(0, 12), pady=6)
 
 
 def incelemeyi_temizle():
@@ -913,7 +963,7 @@ def analiz_sonucunu_goster(supheli_sonuclar, sure, esik):
     if inceleme_kayitlari:
         inceleme_dugmesi.configure(text=f"Kayıtları incele ({len(inceleme_kayitlari)})")
         inceleme_dugmesi.grid(row=0, column=3, padx=(0, 12), pady=6)
-        tespit_nedeni_etiketi.configure(wraplength=420)
+        tespit_nedeni_etiketi.configure(wraplength=350)
     if sayilamayan:
         toplam_etiketi.configure(text="Sayılan kayıt")
 
@@ -1017,6 +1067,17 @@ def analizi_baslat():
 
     ##### ANALİZ SONUCUNU GÖSTERME #####
     analiz_sonucunu_goster(supheli_sonuclar, zaman_siniri_dk, deneme_esigi)
+
+    ##### CSV DÜĞMESİNİ ANALİZ SONUÇLARINA BAĞLAMA #####
+    csv_dugmesi.configure(
+        command=lambda: csv_aktar(
+            pencere,
+            supheli_sonuclar,
+            inceleme_kayitlari,
+            son_analiz_ayarlari,
+            dosya_yolu
+        )
+    )
 
 ##### ANALİZ ET DÜĞMESİNİ FONKSİYONA BAĞLAMA #####
 analiz_dugmesi.configure(command=analizi_baslat)
