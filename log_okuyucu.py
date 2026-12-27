@@ -181,8 +181,6 @@ if __name__ == "__main__":
     ornek = Path(__file__).with_name("ornek_ssh.log")
     if len(sys.argv) > 1:
         ornek = Path(sys.argv[1])
-    elif not ornek.is_file():
-        ornek = ornek.parent / "denemeler" / "06_bes_bozuk_kayit.log"
     print("Dosya:", ornek.name)
     try:
         tum_kayitlar, supheli_sonuclar, basarili_adet, basarisiz_adet = log_analiz_et(
