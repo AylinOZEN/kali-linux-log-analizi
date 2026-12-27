@@ -268,6 +268,8 @@ Arayüzde geçersiz dosya yolları ve ayarlar, art arda farklı dosyaların anal
 - `arayuz.py`: Dosya seçimi, analiz ayarları, özet kartları, tablolar, filtreler ve kayıt inceleme penceresini yönetir.
 - `kisayol_olustur.py`: Windows masaüstünde Linux Log Analizi kısayolunu oluşturur.
 - `ornek_ssh.log`: Farklı tarihlere ait 34 kurgusal SSH giriş kaydını içerir.
+- - [test_dosyalari/](./test_dosyalari/): Geçersiz tarih, eksik kullanıcı bilgisi, bozuk kayıtlar, SSH kaydı bulunmaması ve çoklu IP tespiti gibi farklı senaryoları içeren altı kurgusal test dosyasını barındırır.
+- [test_dosyalari/Beklenen_sonuclar.txt](./test_dosyalari/Beklenen_sonuclar.txt): Test dosyaları için kullanılacak analiz ayarlarını, beklenen sayaç değerlerini, işaretlenen IP sayılarını ve inceleme durumlarını açıklar.
 - `kalkan.png`: Uygulamanın başlık alanında kullanılan kalkan görselidir.
 - `arayuz-asama-2.webp`: İkinci aşamadaki açılış ekranını gösterir.
 - `arayuz_asama_3.png`, `kismi_analiz.png` ve `kayit_inceleme.png`: Üçüncü aşamadaki analiz ve inceleme ekranlarını gösterir.
